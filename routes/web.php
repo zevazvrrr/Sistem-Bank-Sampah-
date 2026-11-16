@@ -1,106 +1,68 @@
 <?php
 
-use App\Http\Controllers\ModulSatuController;
-use App\Http\Controllers\NasabahController;
-use App\Http\Controllers\TransaksiSampahController;
-use App\Http\Controllers\LaporanController;
-use App\Models\Nasabah;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ModulSatuController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InputSampahController;
+use App\Http\Controllers\Admin\JenisSampahController;
+use App\Http\Controllers\Admin\NasabahController;
+use App\Http\Controllers\Admin\RiwayatTransaksiController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Nasabah\SaldoController;
 
-// =========================
-// LOGIN
-// =========================
-
-// Form Login
-Route::get('/login', [ModulSatuController::class, 'index'])
-    ->name('login');
-
-// Proses Login
-Route::post('/login-process', [ModulSatuController::class, 'login'])
-    ->name('login.process');
-
-// Logout
-Route::post('/logout', [ModulSatuController::class, 'logout'])
-    ->name('logout');
-
-// =========================
-// DASHBOARD
-// =========================
-
-// Halaman Dashboard
-Route::get('/dashboard', [ModulSatuController::class, 'dashboard'])
-    ->name('dashboard');
-
-// =========================
-// KELOLA NASABAH
-// =========================
-
-// =========================
-// INPUT SAMPAH
-// =========================
-
-// Halaman Input Sampah
-Route::get('/input_sampah', function () {
-    $nasabah = Nasabah::orderBy('nama', 'asc')->get();
-    return view('input_sampah', compact('nasabah'));
-})->name('input_sampah');
-
-Route::redirect('/input-sampah.html', '/input_sampah');
-
-// Simpan transaksi sampah (AJAX dari halaman input_sampah)
-Route::post('/transaksi_sampah', [TransaksiSampahController::class, 'store'])->name('transaksi_sampah.store');
-
-// =========================
-// HALAMAN UTAMA
-// =========================
-
-// Halaman utama
+// ==========================================
+// ROOT REDIRECT
+// ==========================================
 Route::get('/', function () {
-    return view('welcome');
+    if (auth()->check()) {
+        return auth()->user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('nasabah.saldo');
+    }
+    return redirect()->route('login');
 });
 
-// =========================
-// ROUTE NASABAH
-// =========================
+// ==========================================
+// LOGIN ROUTES (Guest)
+// ==========================================
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.process');
+});
 
-Route::get('/kelola_nasabah', [NasabahController::class, 'index'])->name('nasabah.index');
-Route::post('/kelola_nasabah/store', [NasabahController::class, 'store'])->name('nasabah.store');
-Route::put('/kelola_nasabah/{id}', [NasabahController::class, 'update'])->name('nasabah.update');
-Route::patch('/kelola_nasabah/{id}/status/{status}', [NasabahController::class, 'updateStatus'])->name('nasabah.updateStatus');
-Route::delete('/kelola_nasabah/{id}', [NasabahController::class, 'destroy'])->name('nasabah.destroy');
+// ==========================================
+// REGISTRATION ROUTES (Independen)
+// ==========================================
+Route::get('/register', [ModulSatuController::class, 'registerForm'])->name('register');
+Route::post('/register', [ModulSatuController::class, 'register'])->name('register.process');
 
-// =========================
-// RIWAYAT TRANSAKSI
-// =========================
+// ==========================================
+// LOGOUT ROUTE (Support POST & GET)
+// ==========================================
+Route::match(['get', 'post'], '/logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::get('/riwayat_transaksi', [TransaksiSampahController::class, 'index'])->name('riwayat_transaksi');
+// ==========================================
+// ADMIN ROUTES (auth + role:admin)
+// ==========================================
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::redirect('/riwayat-transaksi.html', '/riwayat_transaksi');
+    Route::get('/input-sampah', [InputSampahController::class, 'index'])->name('input-sampah.index');
+    Route::post('/input-sampah', [InputSampahController::class, 'store'])->name('input-sampah.store');
 
-// =========================
-// SALDO TABUNGAN
-// =========================
+    Route::resource('jenis-sampah', JenisSampahController::class);
+    Route::resource('nasabah', NasabahController::class);
 
-Route::get('/saldo_tabungan', function () {
-    return view('saldo_tabungan');
-})->name('saldo_tabungan');
+    Route::get('/riwayat', [RiwayatTransaksiController::class, 'index'])->name('riwayat.index');
 
-Route::redirect('/saldo-tabungan.html', '/saldo_tabungan');
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
+});
 
-// =========================
-// JENIS SAMPAH
-// =========================
-
-Route::get('/jenis_sampah', function () {
-    return view('jenis_sampah');
-})->name('jenis_sampah');
-
-Route::redirect('/jenis-sampah.html', '/jenis_sampah');
-
-// =========================
-// LAPORAN
-// =========================
-
-Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
-
-Route::redirect('/laporan.html', '/laporan');
+// ==========================================
+// NASABAH ROUTES (auth + role:nasabah)
+// ==========================================
+Route::middleware(['auth', 'role:nasabah'])->prefix('nasabah')->name('nasabah.')->group(function () {
+    Route::get('/saldo', [SaldoController::class, 'index'])->name('saldo');
+});

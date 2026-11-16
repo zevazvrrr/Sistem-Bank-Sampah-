@@ -3,9 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}">
 <title>Login - Bank Sampah</title>
-<link rel="stylesheet" href="login.css">
+<link rel="stylesheet" href="{{ asset('login.css') }}">
+@auth
+<script>
+  // Jika masih ada sesi login aktif, tolak akses ke halaman login dan kembalikan ke dashboard
+  window.location.replace("{{ Auth::user()->role === 'admin' ? route('admin.dashboard') : route('nasabah.saldo') }}");
+</script>
+@endauth
 </head>
 <body>
 
@@ -20,23 +25,29 @@
     <h1 class="login-title">BANK SAMPAH</h1>
     <p class="login-subtitle">Layanan Bank Sampah Terpadu</p>
 
+    @if (session('success'))
+      <div style="background:#d1fae5;color:#065f34;border-radius:6px;padding:12px 16px;font-size:14px;font-weight:600;margin-bottom:18px;">
+        {{ session('success') }}
+      </div>
+    @endif
+
     @if ($errors->has('error'))
       <div class="alert-error">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/>
         </svg>
         {{ $errors->first('error') }}
       </div>
     @endif
 
-    <form action="/dashboard" method="GET">
-    @csrf
+    <form action="{{ route('login.process') }}" method="POST" autocomplete="off">
+      @csrf
       <div class="form-group">
         <label for="username">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
           Username
         </label>
-        <input type="text" id="username" name="username" placeholder="Masukkan username" required>
+        <input type="text" id="username" name="username" placeholder="Masukkan username" value="{{ old('username') }}" required>
       </div>
 
       <div class="form-group">
@@ -45,7 +56,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             Password
           </label>
-          <a href="#" class="forgot-link">Lupa Password?</a>
         </div>
         <div class="input-wrap">
           <input type="password" id="password" name="password" placeholder="Masukkan password" required>
@@ -60,12 +70,6 @@
         Ingat saya di perangkat ini
       </label>
 
-      @if ($errors->has('error'))
-        <div style="color: red; margin-bottom: 10px;">
-            {{ $errors->first('error') }}
-        </div>
-      @endif
-
       <button type="submit" class="btn-login">
         Masuk ke Sistem
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2"><path d="M14 4h6v16h-6"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg>
@@ -75,7 +79,7 @@
     <hr class="divider">
 
     <p class="signup-text">Belum memiliki akun Nasabah?</p>
-    <a href="#" class="btn-register">Daftar Akun Baru</a>
+    <a href="{{ route('register') }}" class="btn-register">Daftar Akun Baru</a>
   </div>
 
   <p class="footer-copy">&copy; 2026 Bank Sampah System</p>
@@ -85,6 +89,21 @@ function togglePassword() {
   const input = document.getElementById('password');
   input.type = input.type === 'password' ? 'text' : 'password';
 }
+
+// Menahan tombol Back agar tetap berada di halaman login (tidak keluar dari web)
+(function () {
+  window.history.pushState(null, document.title, window.location.href);
+  window.addEventListener('popstate', function () {
+    window.history.pushState(null, document.title, window.location.href);
+  });
+})();
+
+// Mencegah bfcache menampilkan halaman login yang tertahan saat tombol kembali ditekan
+window.addEventListener('pageshow', function (event) {
+  if (event.persisted || (window.performance && window.performance.navigation && window.performance.navigation.type === 2)) {
+    window.location.reload();
+  }
+});
 </script>
 </body>
 </html>

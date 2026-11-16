@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 use App\Models\Nasabah;
 use App\Models\TransaksiSampah;
@@ -47,6 +49,68 @@ class ModulSatuController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/modul-1');
+    }
+
+    // form register
+    public function registerForm(Request $request)
+    {
+        // Pastikan alur registrasi independen dan terlepas dari sesi akun sebelumnya
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return response()
+            ->view('auth.register')
+            ->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', 'Sun, 02 Jan 1990 00:00:00 GMT');
+    }
+
+    // proses register
+    public function register(Request $request)
+    {
+        // 1. Validasi input
+        $request->validate([
+            'username' => 'required|string|min:3|max:50|unique:users,name',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'username.required'  => 'Username wajib diisi.',
+            'username.min'       => 'Username minimal 3 karakter.',
+            'username.unique'    => 'Username sudah digunakan, pilih yang lain.',
+            'password.required'  => 'Password wajib diisi.',
+            'password.min'       => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        // Pastikan sesi lama dibersihkan
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        // 2. Buat user baru dengan role nasabah (selalu di-set server-side)
+        $user = User::create([
+            'name'     => $request->username,
+            'email'    => $request->username . '@banksampah.local',
+            'password' => Hash::make($request->password),
+            'role'     => 'nasabah',
+            'saldo'    => 0,
+        ]);
+
+        Nasabah::create([
+            'user_id' => $user->id,
+            'nama'    => $user->name,
+            'no_telp' => '-',
+            'alamat'  => '-',
+            'status'  => 'aktif',
+        ]);
+
+        // 3. Alur login dan registrasi independen: arahkan ke login dengan pesan sukses
+        return redirect()->route('login')
+            ->with('success', 'Akun berhasil dibuat! Silakan masuk dengan akun baru Anda.');
     }
 
     // dashboard
