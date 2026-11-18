@@ -13,9 +13,16 @@ class Nasabah extends Model
     protected $primaryKey = 'id_nasabah';
 
     protected $fillable = [
+        'user_id',
         'nama',
         'no_telp',
         'alamat',
         'status',
     ];
+
+    // Relasi: nasabah dimiliki oleh satu user
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }
