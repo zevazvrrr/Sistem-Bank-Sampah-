@@ -44,14 +44,4 @@
         </div>
     </div>
 </div>
-
-<div class="card">
-    <h3 class="card-title">Aksi Cepat Pengelola</h3>
-    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-        <a href="{{ route('admin.input-sampah.index') }}" class="btn btn-primary">➕ Input Setoran Sampah</a>
-        <a href="{{ route('admin.nasabah.create') }}" class="btn btn-secondary">👥 Tambah Nasabah</a>
-        <a href="{{ route('admin.jenis-sampah.index') }}" class="btn btn-secondary">♻️ Kelola Harga Jenis Sampah</a>
-        <a href="{{ route('admin.laporan.index') }}" class="btn btn-secondary">📄 Cetak Laporan</a>
-    </div>
-</div>
 @endsection

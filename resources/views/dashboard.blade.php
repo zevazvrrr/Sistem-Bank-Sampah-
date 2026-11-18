@@ -94,22 +94,6 @@
       </div>
     </div>
 
-    {{-- Aksi Cepat - full width setelah chart dihapus --}}
-    <div class="card quick-actions-card">
-      <h3>Aksi Cepat</h3>
-      <div class="quick-actions-row">
-        <a href="{{ route('nasabah.index') }}" class="quick-action-btn">
-          <span class="left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c0-3.3 2.8-5.5 6.5-5.5"/><path d="M16 8h5M18.5 5.5v5"/></svg>Daftar Nasabah Baru</span>&rsaquo;
-        </a>
-        <a href="{{ route('input_sampah') }}" class="quick-action-btn">
-          <span class="left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2.5 3h2.4l2.4 12.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>Input Sampah Baru</span>&rsaquo;
-        </a>
-        <a href="{{ route('riwayat_transaksi') }}" class="quick-action-btn">
-          <span class="left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Riwayat Transaksi</span>&rsaquo;
-        </a>
-      </div>
-    </div>
-
   </main>
 </div>
 </body>

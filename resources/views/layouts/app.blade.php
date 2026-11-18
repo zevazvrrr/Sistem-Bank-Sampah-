@@ -305,38 +305,82 @@
     <!-- Sidebar Dinamis Sesuai Role -->
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <div class="sidebar-logo">🌱</div>
+            <div class="sidebar-logo" style="background: #0d7a41; border-radius: 8px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2">
+                    <path d="M7 3 3 7l4 4"/>
+                    <path d="M3 7h11a5 5 0 0 1 5 5v1"/>
+                    <path d="m17 21 4-4-4-4"/>
+                    <path d="M21 17H10a5 5 0 0 1-5-5v-1"/>
+                </svg>
+            </div>
             <div class="sidebar-brand-text">
                 <h2>Bank Sampah</h2>
-                <span>{{ Auth::user()->role === 'admin' ? 'Panel Pengelola' : 'Portal Nasabah' }}</span>
+                <span>{{ (Auth::user()?->role === 'admin' || session('role') === 'admin') ? 'PANEL PENGELOLA' : 'PORTAL NASABAH' }}</span>
             </div>
         </div>
 
         <nav class="sidebar-menu">
             @if(Auth::user()->role === 'admin')
-                <div class="menu-title">Menu Utama Admin</div>
                 <a href="{{ route('admin.dashboard') }}" class="menu-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                    <span>📊</span> Dashboard
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="7" height="7" x="3" y="3" rx="1"/>
+                        <rect width="7" height="7" x="14" y="3" rx="1"/>
+                        <rect width="7" height="7" x="14" y="14" rx="1"/>
+                        <rect width="7" height="7" x="3" y="14" rx="1"/>
+                    </svg>
+                    <span>Dashboard</span>
                 </a>
-                <a href="{{ route('admin.input-sampah.index') }}" class="menu-item {{ request()->routeIs('admin.input-sampah.*') ? 'active' : '' }}">
-                    <span>📥</span> Input Sampah
-                </a>
-                <a href="{{ route('admin.jenis-sampah.index') }}" class="menu-item {{ request()->routeIs('admin.jenis-sampah.*') ? 'active' : '' }}">
-                    <span>♻️</span> Kelola Jenis Sampah
-                </a>
+
                 <a href="{{ route('admin.nasabah.index') }}" class="menu-item {{ request()->routeIs('admin.nasabah.*') ? 'active' : '' }}">
-                    <span>👥</span> Kelola Nasabah
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Kelola Nasabah</span>
                 </a>
+
+                <a href="{{ route('admin.input-sampah.index') }}" class="menu-item {{ request()->routeIs('admin.input-sampah.*') ? 'active' : '' }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="21" r="1"/>
+                        <circle cx="19" cy="21" r="1"/>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                    </svg>
+                    <span>Input Sampah</span>
+                </a>
+
                 <a href="{{ route('admin.riwayat.index') }}" class="menu-item {{ request()->routeIs('admin.riwayat.*') ? 'active' : '' }}">
-                    <span>📜</span> Riwayat Transaksi
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span>Riwayat Transaksi</span>
                 </a>
+
                 <a href="{{ route('admin.laporan.index') }}" class="menu-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
-                    <span>📄</span> Cetak Laporan
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                    </svg>
+                    <span>Laporan</span>
+                </a>
+
+                <a href="{{ route('admin.jenis-sampah.index') }}" class="menu-item {{ request()->routeIs('admin.jenis-sampah.*') ? 'active' : '' }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
+                        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
+                        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+                    </svg>
+                    <span>Kelola Jenis Sampah</span>
                 </a>
             @else
-                <div class="menu-title">Menu Nasabah</div>
                 <a href="{{ route('nasabah.saldo') }}" class="menu-item {{ request()->routeIs('nasabah.saldo') ? 'active' : '' }}">
-                    <span>💰</span> Saldo Tabungan
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="14" x="2" y="5" rx="2"/>
+                        <line x1="2" x2="22" y1="10" y2="10"/>
+                    </svg>
+                    <span>Saldo Tabungan</span>
                 </a>
             @endif
         </nav>
