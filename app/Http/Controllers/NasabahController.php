@@ -10,23 +10,30 @@ class NasabahController extends Controller
     // 1. Tampilkan data nasabah + Fitur Filter & Search
     public function index(Request $request)
     {
+        $request->validate([
+            'search' => 'nullable|string|max:100',
+            'status' => 'nullable|in:aktif,tidak_aktif',
+        ]);
+
         $query = Nasabah::query();
 
         // Filter berdasarkan Status (Aktif / Tidak Aktif)
-        if ($request->has('status') && $request->status != '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Search berdasarkan Nama atau No Telp
-        if ($request->has('search') && $request->search != '') {
-            $query->where(function ($q) use ($request) {
-                $q->where('nama', 'like', '%'.$request->search.'%')
-                    ->orWhere('no_telp', 'like', '%'.$request->search.'%');
+        // Search berdasarkan Nama atau No Telp dengan parameter binding
+        if ($request->filled('search')) {
+            $search = trim((string) $request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', '%' . $search . '%')
+                  ->orWhere('no_telp', 'like', '%' . $search . '%')
+                  ->orWhere('id_nasabah', 'like', '%' . $search . '%');
             });
         }
 
-        // memunculkan 5 data per halaman
-        $nasabah = $query->orderBy('id_nasabah', 'desc')->paginate(5);
+        // memunculkan 5 data per halaman dengan withQueryString()
+        $nasabah = $query->orderBy('id_nasabah', 'desc')->paginate(5)->withQueryString();
 
         return view('kelola_nasabah', compact('nasabah'));
     }

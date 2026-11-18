@@ -10,9 +10,42 @@ use Illuminate\Support\Facades\Hash;
 
 class NasabahController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $nasabahs = Nasabah::with('user')->orderBy('created_at', 'desc')->get();
+        // Validasi input pencarian dan filter untuk keamanan (maks 100 karakter, tipe string)
+        $request->validate([
+            'search' => 'nullable|string|max:100',
+            'status' => 'nullable|in:aktif,tidak_aktif',
+        ]);
+
+        $search = trim((string) $request->query('search'));
+        $status = $request->query('status');
+
+        $query = Nasabah::with('user');
+
+        // Parameter binding menggunakan Eloquent Query Builder untuk mencegah SQL Injection
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', '%' . $search . '%')
+                  ->orWhere('no_telp', 'like', '%' . $search . '%')
+                  ->orWhere('alamat', 'like', '%' . $search . '%')
+                  ->orWhere('id_nasabah', 'like', '%' . $search . '%')
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', '%' . $search . '%')
+                         ->orWhere('email', 'like', '%' . $search . '%');
+                  });
+            });
+        }
+
+        if (!empty($status)) {
+            $query->where('status', $status);
+        }
+
+        // Paginasi 10 data per halaman dengan withQueryString() agar parameter pencarian tetap tersimpan
+        $nasabahs = $query->orderBy('created_at', 'desc')
+                          ->paginate(10)
+                          ->withQueryString();
+
         return view('admin.nasabah.index', compact('nasabahs'));
     }
 
