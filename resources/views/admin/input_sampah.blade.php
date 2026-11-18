@@ -74,7 +74,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     const jenisSelect = document.getElementById('jenis_sampah_id');
     const beratInput = document.getElementById('berat_kg');
     const previewHarga = document.getElementById('preview-harga');

@@ -240,7 +240,7 @@
         </div>
     @endforeach
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         function toggleDropdown(id) {
             var el = document.getElementById('dropdown-' + id);
             var isVisible = el.style.display === 'block';

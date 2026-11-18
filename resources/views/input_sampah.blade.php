@@ -223,7 +223,7 @@
 
 </div>
 
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
 // ==========================================
 // 1. PENCARIAN & PEMILIHAN NASABAH (NAMA / ID)
 // ==========================================

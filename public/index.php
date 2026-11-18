@@ -3,6 +3,11 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
+// Hapus header X-Powered-By seawal mungkin
+if (function_exists('header_remove')) {
+    header_remove('X-Powered-By');
+}
+
 define('LARAVEL_START', microtime(true));
 
 // Determine if the application is in maintenance mode...
@@ -18,3 +23,7 @@ require __DIR__.'/../vendor/autoload.php';
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
 $app->handleRequest(Request::capture());
+
+if (function_exists('header_remove')) {
+    header_remove('X-Powered-By');
+}

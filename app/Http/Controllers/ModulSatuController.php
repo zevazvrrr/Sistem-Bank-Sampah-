@@ -31,8 +31,9 @@ class ModulSatuController extends Controller
         if (Auth::attempt($credentials, $request->has('remember'))) {
             $request->session()->regenerate();
 
-            // login berhasil -> arahkan ke dashboard
-            return redirect()->intended('/dashboard');
+            // login berhasil -> arahkan ke dashboard sesuai role
+            $target = Auth::user()->role === 'admin' ? '/admin/dashboard' : '/nasabah/saldo';
+            return redirect($target);
         }
 
         // 3. login gagal -> kembalikan dengan pesan error
@@ -48,7 +49,7 @@ class ModulSatuController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/modul-1');
+        return redirect()->route('login');
     }
 
     // form register

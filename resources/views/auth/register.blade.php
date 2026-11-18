@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daftar Akun - Bank Sampah</title>
   <link rel="stylesheet" href="{{ asset('login.css') }}">
-  <style>
+  <style nonce="{{ Vite::cspNonce() }}">
     .btn-buat-akun {
       width: 100%;
       padding: 15px;
@@ -149,7 +149,7 @@
 
   <p class="footer-copy">&copy; 2026 Bank Sampah System</p>
 
-  <script>
+  <script nonce="{{ Vite::cspNonce() }}">
     function togglePassword(fieldId, btn) {
       const input = document.getElementById(fieldId);
       input.type = input.type === 'password' ? 'text' : 'password';

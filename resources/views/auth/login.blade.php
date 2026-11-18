@@ -6,7 +6,7 @@
 <title>Login - Bank Sampah</title>
 <link rel="stylesheet" href="{{ asset('login.css') }}">
 @auth
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
   // Jika masih ada sesi login aktif, tolak akses ke halaman login dan kembalikan ke dashboard
   window.location.replace("{{ Auth::user()->role === 'admin' ? route('admin.dashboard') : route('nasabah.saldo') }}");
 </script>
@@ -84,7 +84,7 @@
 
   <p class="footer-copy">&copy; 2026 Bank Sampah System</p>
 
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
 function togglePassword() {
   const input = document.getElementById('password');
   input.type = input.type === 'password' ? 'text' : 'password';

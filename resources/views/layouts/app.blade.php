@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Sistem Bank Sampah')</title>
-    <style>
+    <style nonce="{{ Vite::cspNonce() }}">
         :root {
             --primary: #065f34;
             --primary-hover: #054a29;
@@ -426,7 +426,7 @@
 
     @yield('scripts')
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // ========================================================
         // LOGIKA RIWAYAT NAVIGASI & TOMBOL BACK
         // ========================================================

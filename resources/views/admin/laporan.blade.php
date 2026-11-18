@@ -93,7 +93,7 @@
     </table>
 </div>
 
-<style>
+<style nonce="{{ Vite::cspNonce() }}">
 @media print {
     aside.sidebar, .btn, .card:first-of-type, form {
         display: none !important;
