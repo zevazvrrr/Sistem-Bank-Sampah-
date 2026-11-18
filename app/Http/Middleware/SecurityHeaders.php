@@ -39,15 +39,15 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
         // 4. Content-Security-Policy (CSP)
-        // - script-src: Menggunakan nonce untuk script inline & mengizinkan CDN umum serta Vite dev server
+        // - script-src: Menggunakan nonce untuk script inline & domain CDN/dev server spesifik
         // - style-src: Mengizinkan 'unsafe-inline' agar atribut style="..." dan layout tidak rusak
-        // - font-src & img-src: Mengizinkan domain CDN dan format umum (data:, blob:)
+        // - font-src & img-src: Menggunakan domain dan format spesifik tanpa wildcard (*) atau skema terbuka (https:)
         $csp = [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://localhost:5173 http://127.0.0.1:5173",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
-            "img-src 'self' data: blob: https:",
+            "img-src 'self' data: blob:",
             "connect-src 'self' http://localhost:5173 http://127.0.0.1:5173 ws://localhost:5173 ws://127.0.0.1:5173",
             "frame-ancestors 'self'",
             "object-src 'none'",
