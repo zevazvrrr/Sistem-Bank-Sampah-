@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use App\Models\User;
 
 use App\Models\Nasabah;
@@ -27,8 +29,26 @@ class ModulSatuController extends Controller
             'password' => 'required',
         ]);
 
+        $throttleKey = Str::transliterate(Str::lower((string) $request->input('username')) . '|' . $request->ip());
+
+        // Cek apakah terkunci karena 3x gagal (300 detik)
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $minutes = floor($seconds / 60);
+            $remainingSeconds = $seconds % 60;
+            $timeText = ($minutes > 0 ? "{$minutes} menit " : '') . "{$remainingSeconds} detik";
+
+            return back()
+                ->withErrors([
+                    'error' => "Terlalu banyak percobaan login gagal. Akses login dikunci selama 5 menit demi keamanan. Silakan coba lagi dalam {$timeText}.",
+                ])
+                ->with('lockout_seconds', $seconds)
+                ->onlyInput('username');
+        }
+
         // 2. cek username dan password ke tabel petugas
         if (Auth::attempt($credentials, $request->has('remember'))) {
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
             // login berhasil -> arahkan ke dashboard sesuai role
@@ -36,7 +56,23 @@ class ModulSatuController extends Controller
             return redirect($target);
         }
 
-        // 3. login gagal -> kembalikan dengan pesan error
+        // 3. login gagal -> catat percobaan gagal
+        RateLimiter::hit($throttleKey, 300);
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $minutes = floor($seconds / 60);
+            $remainingSeconds = $seconds % 60;
+            $timeText = ($minutes > 0 ? "{$minutes} menit " : '') . "{$remainingSeconds} detik";
+
+            return back()
+                ->withErrors([
+                    'error' => "Terlalu banyak percobaan login gagal. Akses login dikunci selama 5 menit demi keamanan. Silakan coba lagi dalam {$timeText}.",
+                ])
+                ->with('lockout_seconds', $seconds)
+                ->onlyInput('username');
+        }
+
         return back()->withErrors([
             'error' => 'Username atau password salah',
         ])->onlyInput('username');

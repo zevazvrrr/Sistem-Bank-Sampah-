@@ -32,15 +32,22 @@
     @endif
 
     @if ($errors->has('error'))
-      <div class="alert-error">
+      <div class="alert-error" id="login-error-alert" @if(session('lockout_seconds')) data-lockout="{{ session('lockout_seconds') }}" @endif>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/>
         </svg>
-        {{ $errors->first('error') }}
+        <div style="flex: 1;">
+          <div id="login-error-message">{{ $errors->first('error') }}</div>
+          @if(session('lockout_seconds'))
+            <div id="lockout-countdown-box" style="margin-top: 6px; font-size: 13px; font-weight: 500; opacity: 0.95;">
+              Waktu tunggu tersisa: <span id="countdown-timer" style="font-weight: 700;">{{ floor(session('lockout_seconds') / 60) }} menit {{ session('lockout_seconds') % 60 }} detik</span>
+            </div>
+          @endif
+        </div>
       </div>
     @endif
 
-    <form action="{{ route('login.process') }}" method="POST" autocomplete="off">
+    <form action="{{ route('login.process') }}" method="POST" autocomplete="off" id="form-login">
       @csrf
       <div class="form-group">
         <label for="username">
@@ -59,7 +66,7 @@
         </div>
         <div class="input-wrap">
           <input type="password" id="password" name="password" placeholder="Masukkan password" required>
-          <button type="button" class="toggle-pass" onclick="togglePassword()">
+          <button type="button" class="toggle-pass" id="btn-toggle-password" aria-label="Lihat Password">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
@@ -70,7 +77,7 @@
         Ingat saya di perangkat ini
       </label>
 
-      <button type="submit" class="btn-login">
+      <button type="submit" class="btn-login" id="btn-submit-login">
         Masuk ke Sistem
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2"><path d="M14 4h6v16h-6"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg>
       </button>
@@ -85,10 +92,55 @@
   <p class="footer-copy">&copy; 2026 Bank Sampah System</p>
 
 <script nonce="{{ Vite::cspNonce() }}">
-function togglePassword() {
-  const input = document.getElementById('password');
-  input.type = input.type === 'password' ? 'text' : 'password';
-}
+document.addEventListener('DOMContentLoaded', function () {
+  // Toggle visibility password tanpa event inline (CSP Compliant)
+  const btnTogglePass = document.getElementById('btn-toggle-password');
+  if (btnTogglePass) {
+    btnTogglePass.addEventListener('click', function () {
+      const input = document.getElementById('password');
+      if (input) {
+        input.type = input.type === 'password' ? 'text' : 'password';
+      }
+    });
+  }
+
+  // Hitungan mundur (countdown timer) live saat terkena Rate Limiting Lockout
+  const errorAlert = document.getElementById('login-error-alert');
+  if (errorAlert && errorAlert.dataset.lockout) {
+    let secondsLeft = parseInt(errorAlert.dataset.lockout, 10);
+    const timerSpan = document.getElementById('countdown-timer');
+    const errorMsg = document.getElementById('login-error-message');
+    const submitBtn = document.getElementById('btn-submit-login');
+
+    if (secondsLeft > 0 && timerSpan) {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.65';
+        submitBtn.style.cursor = 'not-allowed';
+      }
+
+      const timerInterval = setInterval(function () {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          timerSpan.textContent = '0 detik';
+          if (errorMsg) {
+            errorMsg.textContent = 'Waktu penguncian telah berakhir. Silakan coba login kembali.';
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+          }
+        } else {
+          const m = Math.floor(secondsLeft / 60);
+          const s = secondsLeft % 60;
+          timerSpan.textContent = (m > 0 ? m + ' menit ' : '') + s + ' detik';
+        }
+      }, 1000);
+    }
+  }
+});
 
 // Menahan tombol Back agar tetap berada di halaman login (tidak keluar dari web)
 (function () {
