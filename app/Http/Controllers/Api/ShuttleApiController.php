@@ -45,12 +45,12 @@ class ShuttleApiController extends Controller
      */
     public function store(Request $request)
     {
-         //Validasi Bearer Token (Simulasi Modul 11)
-         if ($request->bearerToken() !== 'TOKEN-RAHASIA-123') {
-             return response()->json([
-                 'message' => 'Unauthorized'
-             ], 401);
-         }
+        // Validasi Bearer Token (Simulasi Modul 11)
+        if ($request->bearerToken() !== 'TOKEN-RAHASIA-123') {
+            return response()->json([
+                'message' => 'Unauthorized'
+            ], 401);
+        }
 
         $shuttle = Shuttle::create([
             'nama_armada'      => $request->nama_armada,
