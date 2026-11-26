@@ -7,5 +7,5 @@ use App\Http\Controllers\ShuttleController;
 Route::get('/shuttles/export-pdf', [ShuttleController::class, 'exportPdf'])->name('shuttles.exportPdf');
 Route::get('/', [PageController::class, 'index']);
 Route::get('/about', [PageController::class, 'about']);
-Route::get('/service', [PageController::class, 'service']);
+Route::get('/layanan-kami', [PageController::class, 'service']);
 Route::resource('shuttles', ShuttleController::class);
