@@ -302,7 +302,7 @@
 </head>
 <body>
 
-    <!-- Sidebar Dinamis Sesuai Role -->
+    {{-- Sidebar Dinamis Sesuai Role --}}
     <aside class="sidebar">
         <div class="sidebar-brand">
             <div class="sidebar-logo" style="background: #0d7a41; border-radius: 8px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -401,7 +401,7 @@
         </div>
     </aside>
 
-    <!-- Konten Utama -->
+    {{-- Konten Utama --}}
     <main class="main-content">
         @if(session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -427,55 +427,17 @@
     @yield('scripts')
 
     <script nonce="{{ Vite::cspNonce() }}">
-        // ========================================================
-        // LOGIKA RIWAYAT NAVIGASI & TOMBOL BACK
-        // ========================================================
         (function () {
             const isDashboard = {{ (request()->routeIs('admin.dashboard') || request()->routeIs('nasabah.saldo')) ? 'true' : 'false' }};
-            const currentUrl = window.location.href;
 
-            // Catat alur perpindahan halaman di sessionStorage
-            try {
-                let navHistory = JSON.parse(sessionStorage.getItem('app_nav_history') || '[]');
-                if (!Array.isArray(navHistory)) navHistory = [];
-
-                if (isDashboard) {
-                    // Ketika tiba di Dashboard (halaman utama), set atau reset sebagai halaman awal navigasi
-                    if (navHistory.length === 0 || !navHistory.includes(currentUrl)) {
-                        navHistory = [currentUrl];
-                    }
-                } else {
-                    // Catat ke riwayat navigasi jika URL berbeda dari halaman terakhir
-                    if (navHistory.length === 0 || navHistory[navHistory.length - 1] !== currentUrl) {
-                        navHistory.push(currentUrl);
-                        if (navHistory.length > 50) navHistory.shift();
-                    }
-                }
-                sessionStorage.setItem('app_nav_history', JSON.stringify(navHistory));
-            } catch (e) {
-                // Abaikan jika browser membatasi sessionStorage
-            }
-
-            // HANYA jika berada di halaman Dashboard (halaman pangkal):
-            // Ketika pengguna menekan tombol Back dari Dashboard untuk keluar,
-            // langsung arahkan ke rute logout agar sesi dihapus dan kembali ke halaman Login (bukan keluar web).
             if (isDashboard) {
                 window.history.pushState(null, document.title, window.location.href);
 
-                window.addEventListener('popstate', function (event) {
+                window.addEventListener('popstate', function () {
                     window.location.replace("{{ route('logout') }}");
                 });
             }
-            // Di halaman selain Dashboard (Input Sampah, Jenis Sampah, Cetak Laporan, dll):
-            // Navigasi tombol Back browser berjalan normal secara berurutan sesuai riwayat kunjungan.
         })();
-
-        // Mencegah masalah pemulihan bfcache yang tidak konsisten
-        window.addEventListener('pageshow', function (event) {
-            if (event.persisted) {
-                // Halaman dipulihkan dari cache browser
-            }
-        });
     </script>
 </body>
 </html>

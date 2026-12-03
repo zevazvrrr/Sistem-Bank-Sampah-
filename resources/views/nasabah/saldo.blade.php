@@ -10,23 +10,23 @@
     </div>
 </div>
 
-<!-- Card Saldo Nasabah -->
+{{-- Card Saldo Nasabah --}}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 28px;">
-    <!-- Saldo Aktif -->
+    {{-- Saldo Aktif --}}
     <div class="card" style="margin-bottom: 0; background: linear-gradient(135deg, #065f34, #0d7a41); color: white; border: none;">
         <div style="font-size: 13px; font-weight: 600; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px;">Total Saldo Tabungan</div>
         <div style="font-size: 34px; font-weight: 800; margin-top: 8px;">Rp {{ number_format($user->saldo ?? $totalSaldo, 0, ',', '.') }}</div>
         <div style="font-size: 12px; opacity: 0.8; margin-top: 6px;">Dapat dicairkan atau ditabung untuk masa depan</div>
     </div>
 
-    <!-- Total Sampah Disetor -->
+    {{-- Total Sampah Disetor --}}
     <div class="card" style="margin-bottom: 0; border-left: 4px solid #16a34a;">
         <div style="font-size: 13px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Total Sampah Disetor</div>
         <div style="font-size: 30px; font-weight: 700; color: #16a34a; margin-top: 8px;">{{ number_format($totalBerat, 2, ',', '.') }} <span style="font-size: 18px; color: #6b7280;">kg</span></div>
         <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">Kontribusi Anda dalam menjaga lingkungan</div>
     </div>
 
-    <!-- Frekuensi Setor -->
+    {{-- Frekuensi Setor --}}
     <div class="card" style="margin-bottom: 0; border-left: 4px solid #2563eb;">
         <div style="font-size: 13px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Frekuensi Setoran</div>
         <div style="font-size: 30px; font-weight: 700; color: #2563eb; margin-top: 8px;">{{ $riwayatTransaksi->count() }} <span style="font-size: 18px; color: #6b7280;">Kali</span></div>
@@ -34,7 +34,7 @@
     </div>
 </div>
 
-<!-- Riwayat Setoran Milik Sendiri -->
+{{-- Riwayat Setoran Milik Sendiri --}}
 <div class="card">
     <h3 class="card-title">Riwayat Setoran Sampah Saya</h3>
     <table class="custom-table">

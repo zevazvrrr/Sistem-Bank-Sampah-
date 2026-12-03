@@ -19,29 +19,46 @@ class SecurityHeaders
         // 1. Inisialisasi CSP Nonce bawaan Laravel (Vite)
         $nonce = Vite::useCspNonce();
 
-        // 2. Hapus header X-Powered-By pada level native PHP
-        if (function_exists('header_remove')) {
+        // 2. Hapus header X-Powered-By dan Server pada level native PHP
+        if (!headers_sent() && function_exists('header_remove')) {
             header_remove('X-Powered-By');
+            header_remove('Server');
         }
 
         $response = $next($request);
 
-        // Hapus X-Powered-By dari header response object
+        self::applySecurityHeaders($request, $response, $nonce);
+
+        return $response;
+    }
+
+    /**
+     * Terapkan seluruh header keamanan OWASP pada response HTTP (termasuk response error).
+     */
+    public static function applySecurityHeaders(Request $request, Response $response, ?string $nonce = null): void
+    {
+        $nonce = $nonce ?: (Vite::cspNonce() ?: Vite::useCspNonce());
+
+        // Hapus header kebocoran informasi server
         $response->headers->remove('X-Powered-By');
-        if (function_exists('header_remove')) {
+        $response->headers->remove('Server');
+        if (!headers_sent() && function_exists('header_remove')) {
             header_remove('X-Powered-By');
+            header_remove('Server');
         }
 
-        // 3. Tambahkan Security Headers Standar OWASP
+        // Security Headers Standar OWASP
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-        // 4. Content-Security-Policy (CSP)
-        // - script-src: Menggunakan nonce untuk script inline & domain CDN/dev server spesifik
-        // - style-src: Mengizinkan 'unsafe-inline' agar atribut style="..." dan layout tidak rusak
-        // - font-src & img-src: Menggunakan domain dan format spesifik tanpa wildcard (*) atau skema terbuka (https:)
+        // Aktifkan HSTS jika diakses melalui HTTPS
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
+        // Content-Security-Policy (CSP)
         $csp = [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://localhost:5173 http://127.0.0.1:5173",
@@ -57,11 +74,16 @@ class SecurityHeaders
 
         $response->headers->set('Content-Security-Policy', implode('; ', $csp));
 
-        // 5. Pencegahan "Big Redirect" pada response 3xx
+        // Pastikan seluruh cookie (termasuk XSRF-TOKEN) memiliki flag HttpOnly=true
+        foreach ($response->headers->getCookies() as $cookie) {
+            if (! $cookie->isHttpOnly()) {
+                $response->headers->setCookie($cookie->withHttpOnly(true));
+            }
+        }
+
+        // Pencegahan "Big Redirect" pada response 3xx
         if ($response->isRedirection()) {
             $response->setContent('');
         }
-
-        return $response;
     }
 }

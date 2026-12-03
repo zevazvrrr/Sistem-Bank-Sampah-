@@ -11,6 +11,11 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'tanggal_mulai' => 'nullable|date',
+            'tanggal_akhir' => 'nullable|date',
+        ]);
+
         $tanggalMulai = $request->query('tanggal_mulai', now()->startOfMonth()->toDateString());
         $tanggalAkhir = $request->query('tanggal_akhir', now()->toDateString());
 
@@ -27,6 +32,11 @@ class LaporanController extends Controller
 
     public function exportPdf(Request $request)
     {
+        $request->validate([
+            'tanggal_mulai' => 'nullable|date',
+            'tanggal_akhir' => 'nullable|date',
+        ]);
+
         $tanggalMulai = $request->query('tanggal_mulai', now()->startOfMonth()->toDateString());
         $tanggalAkhir = $request->query('tanggal_akhir', now()->toDateString());
 

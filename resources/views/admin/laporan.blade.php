@@ -6,14 +6,13 @@
 <div class="page-header">
     <h1 class="page-title">Cetak Laporan Transaksi</h1>
     <div style="display: flex; gap: 10px;">
-        <button onclick="window.print()" class="btn btn-secondary">🖨️ Cetak Langsung</button>
         <a href="{{ route('admin.laporan.pdf', ['tanggal_mulai' => $tanggalMulai, 'tanggal_akhir' => $tanggalAkhir]) }}" class="btn btn-primary">
             📥 Unduh PDF
         </a>
     </div>
 </div>
 
-<!-- Filter Rentang Tanggal -->
+{{-- Filter Rentang Tanggal --}}
 <div class="card" style="padding: 18px 24px;">
     <form action="{{ route('admin.laporan.index') }}" method="GET" style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
         <div style="flex: 1; min-width: 180px;">
@@ -30,7 +29,7 @@
     </form>
 </div>
 
-<!-- Ringkasan Periode -->
+{{-- Ringkasan Periode --}}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
     <div class="card" style="margin-bottom: 0;">
         <div style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase;">Total Transaksi</div>
@@ -46,7 +45,7 @@
     </div>
 </div>
 
-<!-- Tabel Laporan -->
+{{-- Tabel Laporan --}}
 <div class="card">
     <div style="margin-bottom: 14px; font-size: 14px; color: #4b5563;">
         Periode: <strong>{{ \Carbon\Carbon::parse($tanggalMulai)->translatedFormat('d F Y') }}</strong> s/d <strong>{{ \Carbon\Carbon::parse($tanggalAkhir)->translatedFormat('d F Y') }}</strong>
@@ -92,17 +91,4 @@
         @endif
     </table>
 </div>
-
-<style nonce="{{ Vite::cspNonce() }}">
-@media print {
-    aside.sidebar, .btn, .card:first-of-type, form {
-        display: none !important;
-    }
-    main.main-content {
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-    }
-}
-</style>
 @endsection

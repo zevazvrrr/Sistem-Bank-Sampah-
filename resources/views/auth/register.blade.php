@@ -96,7 +96,7 @@
             autocomplete="new-password"
             required
           >
-          <button type="button" class="toggle-pass" onclick="togglePassword('password', this)">
+          <button type="button" class="toggle-pass" data-target="password" aria-label="Lihat Password">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"/>
               <circle cx="12" cy="12" r="3"/>
@@ -122,7 +122,7 @@
             autocomplete="new-password"
             required
           >
-          <button type="button" class="toggle-pass" onclick="togglePassword('password_confirmation', this)">
+          <button type="button" class="toggle-pass" data-target="password_confirmation" aria-label="Lihat Konfirmasi Password">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"/>
               <circle cx="12" cy="12" r="3"/>
@@ -150,10 +150,16 @@
   <p class="footer-copy">&copy; 2026 Bank Sampah System</p>
 
   <script nonce="{{ Vite::cspNonce() }}">
-    function togglePassword(fieldId, btn) {
-      const input = document.getElementById(fieldId);
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.toggle-pass[data-target]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const input = document.getElementById(btn.getAttribute('data-target'));
+          if (input) {
+            input.type = input.type === 'password' ? 'text' : 'password';
+          }
+        });
+      });
+    });
 
     // Mencegah cache browser menahan formulir saat tombol kembali ditekan
     window.addEventListener('pageshow', function (event) {

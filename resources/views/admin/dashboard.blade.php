@@ -8,7 +8,7 @@
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 28px;">
-    <!-- Card Total Nasabah -->
+    {{-- Card Total Nasabah --}}
     <div class="card" style="margin-bottom: 0; border-left: 4px solid #2563eb;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <!-- Card Total Sampah Terkumpul -->
+    {{-- Card Total Sampah Terkumpul --}}
     <div class="card" style="margin-bottom: 0; border-left: 4px solid #16a34a;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    <!-- Card Total Saldo -->
+    {{-- Card Total Saldo --}}
     <div class="card" style="margin-bottom: 0; border-left: 4px solid #d97706;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>

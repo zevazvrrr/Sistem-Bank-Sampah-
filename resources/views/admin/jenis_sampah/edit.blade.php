@@ -20,7 +20,7 @@
 
         <div class="form-group">
             <label for="harga_per_kg">Harga per Kg (Rp) *</label>
-            <input type="number" name="harga_per_kg" id="harga_per_kg" class="form-control" value="{{ old('harga_per_kg', $jenisSampah->harga_per_kg) }}" required min="0">
+            <input type="number" step="0.01" min="0" max="9999999999.99" name="harga_per_kg" id="harga_per_kg" class="form-control" value="{{ old('harga_per_kg', $jenisSampah->harga_per_kg) }}" required>
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 20px;">

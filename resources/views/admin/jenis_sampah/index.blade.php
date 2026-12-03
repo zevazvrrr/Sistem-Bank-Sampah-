@@ -27,7 +27,7 @@
                 <td>
                     <div style="display: flex; gap: 6px;">
                         <a href="{{ route('admin.jenis-sampah.edit', $item->id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                        <form action="{{ route('admin.jenis-sampah.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus jenis sampah ini?');">
+                        <form action="{{ route('admin.jenis-sampah.destroy', $item->id) }}" method="POST" class="form-delete-jenis">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
@@ -43,4 +43,18 @@
         </tbody>
     </table>
 </div>
+@endsection
+
+@section('scripts')
+<script nonce="{{ Vite::cspNonce() }}">
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-delete-jenis').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!confirm('Yakin ingin menghapus jenis sampah ini?')) {
+                event.preventDefault();
+            }
+        });
+    });
+});
+</script>
 @endsection

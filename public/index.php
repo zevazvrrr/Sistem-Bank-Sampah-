@@ -4,8 +4,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
 // Hapus header X-Powered-By seawal mungkin
-if (function_exists('header_remove')) {
+if (!headers_sent() && function_exists('header_remove')) {
     header_remove('X-Powered-By');
+    header_remove('Server');
 }
 
 define('LARAVEL_START', microtime(true));
@@ -24,6 +25,7 @@ $app = require_once __DIR__.'/../bootstrap/app.php';
 
 $app->handleRequest(Request::capture());
 
-if (function_exists('header_remove')) {
+if (!headers_sent() && function_exists('header_remove')) {
     header_remove('X-Powered-By');
+    header_remove('Server');
 }

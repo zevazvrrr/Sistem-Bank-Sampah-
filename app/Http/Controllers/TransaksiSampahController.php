@@ -75,25 +75,36 @@ class TransaksiSampahController extends Controller
             'tanggal_transaksi'       => 'required|date',
             'catatan'                 => 'nullable|string|max:500',
             'rincian'                 => 'required|array|min:1',
-            'rincian.*.jenis_sampah'  => 'required|string',
-            'rincian.*.berat_kg'      => 'required|numeric|min:0.01',
-            'rincian.*.harga_per_kg'  => 'required|integer|min:1',
-            'rincian.*.subtotal'      => 'required|integer|min:0',
+            'rincian.*.jenis_sampah'  => 'required|string|max:100',
+            'rincian.*.berat_kg'      => 'required|numeric|min:0.01|max:999999.99',
+            'rincian.*.harga_per_kg'  => 'required|integer|min:1|max:2000000000',
+            'rincian.*.subtotal'      => 'required|integer|min:0|max:2000000000',
         ]);
 
-        DB::transaction(function () use ($validated) {
-            foreach ($validated['rincian'] as $item) {
-                TransaksiSampah::create([
-                    'id_nasabah'        => $validated['id_nasabah'],
-                    'tanggal_transaksi' => $validated['tanggal_transaksi'],
-                    'jenis_sampah'      => $item['jenis_sampah'],
-                    'berat_kg'          => $item['berat_kg'],
-                    'harga_per_kg'      => $item['harga_per_kg'],
-                    'subtotal'          => $item['subtotal'],
-                    'catatan'           => $validated['catatan'] ?? null,
-                ]);
-            }
-        });
+        try {
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['rincian'] as $item) {
+                    TransaksiSampah::create([
+                        'id_nasabah'        => $validated['id_nasabah'],
+                        'tanggal_transaksi' => $validated['tanggal_transaksi'],
+                        'jenis_sampah'      => $item['jenis_sampah'],
+                        'berat_kg'          => $item['berat_kg'],
+                        'harga_per_kg'      => $item['harga_per_kg'],
+                        'subtotal'          => $item['subtotal'],
+                        'catatan'           => $validated['catatan'] ?? null,
+                    ]);
+                }
+            });
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal menyimpan transaksi sampah', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menyimpan transaksi.',
+            ], 500);
+        }
 
         return response()->json([
             'success' => true,

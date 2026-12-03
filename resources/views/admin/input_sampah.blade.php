@@ -9,14 +9,14 @@
 </div>
 
 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
-    <!-- Form Input -->
+    {{-- Form Input --}}
     <div class="card">
         <h3 class="card-title">Form Tambah Setoran Sampah</h3>
 
         <form action="{{ route('admin.input-sampah.store') }}" method="POST" id="form-transaksi">
             @csrf
 
-            <!-- Pilih Nasabah -->
+            {{-- Pilih Nasabah --}}
             <div class="form-group">
                 <label for="user_id">Pilih Nasabah *</label>
                 <select name="user_id" id="user_id" class="form-control" required>
@@ -29,7 +29,7 @@
                 </select>
             </div>
 
-            <!-- Pilih Jenis Sampah -->
+            {{-- Pilih Jenis Sampah --}}
             <div class="form-group">
                 <label for="jenis_sampah_id">Pilih Jenis Sampah *</label>
                 <select name="jenis_sampah_id" id="jenis_sampah_id" class="form-control" required>
@@ -42,10 +42,10 @@
                 </select>
             </div>
 
-            <!-- Berat (kg) -->
+            {{-- Berat (kg) --}}
             <div class="form-group">
                 <label for="berat_kg">Berat Sampah (kg) *</label>
-                <input type="number" step="0.01" min="0.01" name="berat_kg" id="berat_kg" class="form-control" placeholder="Contoh: 2.5" value="{{ old('berat_kg') }}" required>
+                <input type="number" step="0.01" min="0.01" max="999999.99" name="berat_kg" id="berat_kg" class="form-control" placeholder="Contoh: 2.5" value="{{ old('berat_kg') }}" required>
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px; margin-top: 10px;">
@@ -54,7 +54,7 @@
         </form>
     </div>
 
-    <!-- Ringkasan Kalkulasi -->
+    {{-- Ringkasan Kalkulasi --}}
     <div>
         <div class="card" style="background: #f8fafc; border-top: 4px solid var(--primary);">
             <h3 class="card-title" style="margin-bottom: 12px;">Kalkulator Otomatis</h3>

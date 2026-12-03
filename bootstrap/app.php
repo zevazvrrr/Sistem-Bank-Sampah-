@@ -31,13 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response) {
-            $response->headers->set('X-Content-Type-Options', 'nosniff');
-            $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-            $response->headers->remove('X-Powered-By');
-            if (function_exists('header_remove')) {
-                header_remove('X-Powered-By');
-            }
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $e, Request $request) {
+            \App\Http\Middleware\SecurityHeaders::applySecurityHeaders($request, $response);
             return $response;
         });
     })->create();

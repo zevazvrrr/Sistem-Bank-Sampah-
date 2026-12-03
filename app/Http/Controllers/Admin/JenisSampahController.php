@@ -22,8 +22,10 @@ class JenisSampahController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama'        => 'required|string|max:255',
-            'harga_per_kg' => 'required|numeric|min:0',
+            'nama'         => 'required|string|max:255',
+            'harga_per_kg' => 'required|numeric|min:0|max:9999999999.99',
+        ], [
+            'harga_per_kg.max' => 'Harga per kg maksimal adalah Rp 9.999.999.999,99.',
         ]);
 
         JenisSampah::create($request->only('nama', 'harga_per_kg'));
@@ -45,8 +47,10 @@ class JenisSampahController extends Controller
     public function update(Request $request, JenisSampah $jenisSampah)
     {
         $request->validate([
-            'nama'        => 'required|string|max:255',
-            'harga_per_kg' => 'required|numeric|min:0',
+            'nama'         => 'required|string|max:255',
+            'harga_per_kg' => 'required|numeric|min:0|max:9999999999.99',
+        ], [
+            'harga_per_kg.max' => 'Harga per kg maksimal adalah Rp 9.999.999.999,99.',
         ]);
 
         $jenisSampah->update($request->only('nama', 'harga_per_kg'));

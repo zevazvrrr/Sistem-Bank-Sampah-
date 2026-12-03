@@ -8,7 +8,7 @@
     <a href="{{ route('admin.input-sampah.index') }}" class="btn btn-primary">➕ Input Transaksi Baru</a>
 </div>
 
-<!-- Filter Rentang Tanggal -->
+{{-- Filter Rentang Tanggal --}}
 <div class="card" style="padding: 18px 24px;">
     <form action="{{ route('admin.riwayat.index') }}" method="GET" style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
         <div style="flex: 1; min-width: 180px;">
@@ -28,7 +28,7 @@
     </form>
 </div>
 
-<!-- Tabel Transaksi -->
+{{-- Tabel Transaksi --}}
 <div class="card">
     <table class="custom-table">
         <thead>
