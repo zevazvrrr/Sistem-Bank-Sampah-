@@ -29,6 +29,12 @@ class User extends Authenticatable
         return $this->hasMany(\App\Models\Transaksi::class, 'user_id');
     }
 
+    // Relasi: riwayat penarikan saldo milik nasabah (user)
+    public function penarikanSaldo()
+    {
+        return $this->hasMany(\App\Models\PenarikanSaldo::class, 'user_id');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

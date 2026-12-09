@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\JenisSampahController;
 use App\Http\Controllers\Admin\NasabahController;
 use App\Http\Controllers\Admin\RiwayatTransaksiController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Nasabah\PenarikanSaldoController;
 use App\Http\Controllers\Nasabah\SaldoController;
 
 // ==========================================
@@ -65,4 +66,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // ==========================================
 Route::middleware(['auth', 'role:nasabah'])->prefix('nasabah')->name('nasabah.')->group(function () {
     Route::get('/saldo', [SaldoController::class, 'index'])->name('saldo');
+    Route::get('/penarikan', [PenarikanSaldoController::class, 'index'])->name('penarikan.index');
+    Route::post('/penarikan', [PenarikanSaldoController::class, 'store'])->name('penarikan.store');
 });

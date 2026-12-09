@@ -8,6 +8,7 @@
         <h1 class="page-title">Saldo & Tabungan Saya</h1>
         <p style="color: #6b7280; font-size: 14px; margin-top: 4px;">Selamat datang, <strong>{{ $user->name }}</strong>! Berikut informasi saldo dan riwayat setoran sampah Anda.</p>
     </div>
+    <a href="{{ route('nasabah.penarikan.index') }}" class="btn btn-primary">💸 Tarik Saldo Tunai</a>
 </div>
 
 {{-- Card Saldo Nasabah --}}

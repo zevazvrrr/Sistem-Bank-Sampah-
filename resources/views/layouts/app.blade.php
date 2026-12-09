@@ -382,6 +382,14 @@
                     </svg>
                     <span>Saldo Tabungan</span>
                 </a>
+
+                <a href="{{ route('nasabah.penarikan.index') }}" class="menu-item {{ request()->routeIs('nasabah.penarikan.*') ? 'active' : '' }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20"/>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    <span>Penarikan Saldo</span>
+                </a>
             @endif
         </nav>
 

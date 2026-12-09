@@ -12,7 +12,8 @@ class DashboardController extends Controller
     {
         $totalNasabah = User::where('role', 'nasabah')->count();
         $totalSampah  = Transaksi::sum('berat_kg') ?? 0;
-        $totalSaldo   = Transaksi::sum('total_harga') ?? 0;
+        // Total saldo dihitung dari saldo aktif nasabah agar berkurang otomatis saat ada penarikan
+        $totalSaldo   = User::where('role', 'nasabah')->sum('saldo') ?? 0;
 
         return view('admin.dashboard', compact('totalNasabah', 'totalSampah', 'totalSaldo'));
     }
