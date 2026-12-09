@@ -16,7 +16,7 @@ class PenarikanSaldoController extends Controller
 {
     public const MIN_PENARIKAN = 10000;
 
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         $user->load('nasabah');
@@ -28,6 +28,21 @@ class PenarikanSaldoController extends Controller
             ->get();
 
         $totalDitarik = $riwayatPenarikan->where('status', 'berhasil')->sum('jumlah');
+
+        if (! view()->exists('nasabah.penarikan')) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'user'              => $user,
+                    'riwayatPenarikan'  => $riwayatPenarikan,
+                    'totalDitarik'      => $totalDitarik,
+                    'min_penarikan'     => self::MIN_PENARIKAN,
+                ]);
+            }
+
+            return redirect()
+                ->route('nasabah.saldo')
+                ->with('error', 'Tampilan halaman penarikan saldo (nasabah/penarikan.blade.php) belum terpasang pada branch ini.');
+        }
 
         return view('nasabah.penarikan', compact('user', 'riwayatPenarikan', 'totalDitarik'));
     }
