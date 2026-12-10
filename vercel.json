@@ -1,6 +1,7 @@
 {
   "version": 2,
   "framework": null,
+  "regions": ["sin1"],
   "installCommand": "echo 'Skipping npm install'",
   "buildCommand": "echo 'Skipping frontend build'",
   "outputDirectory": "public",
@@ -27,7 +28,7 @@
     "APP_SERVICES_CACHE": "/tmp/services.php",
     "VIEW_COMPILED_PATH": "/tmp/views",
     "CACHE_STORE": "database",
-    "SESSION_DRIVER": "database",
+    "SESSION_DRIVER": "cookie",
     "LOG_CHANNEL": "stderr"
   }
 }
