@@ -10,10 +10,14 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalNasabah = User::where('role', 'nasabah')->count();
-        $totalSampah  = Transaksi::sum('berat_kg') ?? 0;
-        // Total saldo dihitung dari saldo aktif nasabah agar berkurang otomatis saat ada penarikan
-        $totalSaldo   = User::where('role', 'nasabah')->sum('saldo') ?? 0;
+        // Gabungkan count & sum saldo nasabah dalam 1 query agar lebih cepat
+        $nasabahStats = User::where('role', 'nasabah')
+            ->selectRaw('COUNT(*) as total_nasabah, COALESCE(SUM(saldo), 0) as total_saldo')
+            ->first();
+
+        $totalNasabah = (int) ($nasabahStats->total_nasabah ?? 0);
+        $totalSaldo   = (float) ($nasabahStats->total_saldo ?? 0);
+        $totalSampah  = (float) (Transaksi::sum('berat_kg') ?? 0);
 
         return view('admin.dashboard', compact('totalNasabah', 'totalSampah', 'totalSaldo'));
     }
