@@ -115,7 +115,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (secondsLeft > 0 && timerSpan) {
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.style.opacity = '0.65';
+        submitBtn.style.background = '#9ca3af';
+        submitBtn.style.borderColor = '#9ca3af';
+        submitBtn.style.color = '#ffffff';
         submitBtn.style.cursor = 'not-allowed';
       }
 
@@ -129,7 +131,9 @@ document.addEventListener('DOMContentLoaded', function () {
           }
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.style.opacity = '1';
+            submitBtn.style.background = '';
+            submitBtn.style.borderColor = '';
+            submitBtn.style.color = '';
             submitBtn.style.cursor = 'pointer';
           }
         } else {
@@ -139,6 +143,30 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }, 1000);
     }
+  }
+
+  // Pencegahan double-submit pada form login
+  const formLogin = document.getElementById('form-login');
+  if (formLogin) {
+    formLogin.addEventListener('submit', function (event) {
+      if (formLogin.dataset.submitting === 'true') {
+        event.preventDefault();
+        return;
+      }
+      formLogin.dataset.submitting = 'true';
+      const btn = document.getElementById('btn-submit-login');
+      if (btn) {
+        btn.style.background = '#9ca3af';
+        btn.style.borderColor = '#9ca3af';
+        btn.style.color = '#ffffff';
+        btn.style.opacity = '1';
+        btn.style.cursor = 'not-allowed';
+        btn.textContent = 'Memproses...';
+        setTimeout(function () {
+          btn.disabled = true;
+        }, 0);
+      }
+    });
   }
 });
 

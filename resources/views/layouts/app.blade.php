@@ -445,6 +445,64 @@
                     window.location.replace("{{ route('logout') }}");
                 });
             }
+
+            // Pencegahan global double-submit pada seluruh form POST/PUT/PATCH/DELETE
+            document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!form || form.tagName !== 'FORM') return;
+
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                if (method === 'GET') return;
+
+                // Jika submit dibatalkan (misal user klik Batal pada dialog confirm hapus), jangan kunci tombol
+                if (event.defaultPrevented) return;
+
+                if (form.dataset.submitting === 'true') {
+                    event.preventDefault();
+                    return;
+                }
+
+                form.dataset.submitting = 'true';
+
+                const buttons = form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])');
+                buttons.forEach(function (btn) {
+                    btn.dataset.originalHtml = btn.innerHTML;
+                    btn.dataset.originalStyle = btn.getAttribute('style') || '';
+                    btn.style.backgroundColor = '#9ca3af';
+                    btn.style.borderColor = '#9ca3af';
+                    btn.style.color = '#ffffff';
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'not-allowed';
+                    if (btn.tagName === 'BUTTON') {
+                        btn.textContent = 'Memproses...';
+                    } else if (btn.tagName === 'INPUT') {
+                        btn.dataset.originalValue = btn.value;
+                        btn.value = 'Memproses...';
+                    }
+                    setTimeout(function () {
+                        btn.disabled = true;
+                    }, 0);
+                });
+            });
+
+            // Pulihkan status tombol jika halaman dikembalikan dari bfcache browser
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    document.querySelectorAll('form[data-submitting="true"]').forEach(function (form) {
+                        delete form.dataset.submitting;
+                        form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])').forEach(function (btn) {
+                            btn.disabled = false;
+                            btn.setAttribute('style', btn.dataset.originalStyle || '');
+                            if (btn.dataset.originalHtml) {
+                                btn.innerHTML = btn.dataset.originalHtml;
+                            }
+                            if (btn.tagName === 'INPUT' && btn.dataset.originalValue) {
+                                btn.value = btn.dataset.originalValue;
+                            }
+                        });
+                    });
+                }
+            });
         })();
     </script>
 </body>

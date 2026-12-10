@@ -159,6 +159,30 @@
           }
         });
       });
+
+      // Pencegahan double-submit pada form registrasi
+      const formRegister = document.querySelector('form[method="POST"]');
+      if (formRegister) {
+        formRegister.addEventListener('submit', function (event) {
+          if (formRegister.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+          }
+          formRegister.dataset.submitting = 'true';
+          const btn = formRegister.querySelector('button[type="submit"]');
+          if (btn) {
+            btn.style.backgroundColor = '#9ca3af';
+            btn.style.borderColor = '#9ca3af';
+            btn.style.color = '#ffffff';
+            btn.style.opacity = '1';
+            btn.style.cursor = 'not-allowed';
+            btn.textContent = 'Memproses...';
+            setTimeout(function () {
+              btn.disabled = true;
+            }, 0);
+          }
+        });
+      }
     });
 
     // Mencegah cache browser menahan formulir saat tombol kembali ditekan

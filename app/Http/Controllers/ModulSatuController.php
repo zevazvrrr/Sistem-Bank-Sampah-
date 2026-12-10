@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use App\Models\User;
@@ -128,22 +131,36 @@ class ModulSatuController extends Controller
             $request->session()->regenerateToken();
         }
 
-        // 2. Buat user baru dengan role nasabah (selalu di-set server-side)
-        $user = User::create([
-            'name'     => $request->username,
-            'email'    => $request->username . '@banksampah.local',
-            'password' => Hash::make($request->password),
-            'role'     => 'nasabah',
-            'saldo'    => 0,
-        ]);
+        // 2. Buat user baru dengan role nasabah dalam DB transaction (cegah race condition / duplicate entry)
+        try {
+            DB::transaction(function () use ($request) {
+                $user = User::create([
+                    'name'     => $request->username,
+                    'email'    => $request->username . '@banksampah.local',
+                    'password' => Hash::make($request->password),
+                    'role'     => 'nasabah',
+                    'saldo'    => 0,
+                ]);
 
-        Nasabah::create([
-            'user_id' => $user->id,
-            'nama'    => $user->name,
-            'no_telp' => '-',
-            'alamat'  => '-',
-            'status'  => 'aktif',
-        ]);
+                Nasabah::create([
+                    'user_id' => $user->id,
+                    'nama'    => $user->name,
+                    'no_telp' => '-',
+                    'alamat'  => '-',
+                    'status'  => 'aktif',
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            return back()
+                ->withErrors(['username' => 'Username sudah digunakan, pilih yang lain.'])
+                ->onlyInput('username');
+        } catch (\Throwable $e) {
+            Log::error('Gagal registrasi akun nasabah', ['error' => $e->getMessage()]);
+
+            return back()
+                ->withErrors(['username' => 'Terjadi kesalahan saat mendaftarkan akun. Silakan coba lagi.'])
+                ->onlyInput('username');
+        }
 
         // 3. Alur login dan registrasi independen: arahkan ke login dengan pesan sukses
         return redirect()->route('login')
