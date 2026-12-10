@@ -197,6 +197,19 @@
             font-size: 14px;
             font-weight: 500;
             margin-bottom: 20px;
+            overflow: hidden;
+            max-height: 200px;
+            transition: opacity 0.4s ease, transform 0.4s ease, max-height 0.4s ease, margin-bottom 0.4s ease, padding 0.4s ease, border-width 0.4s ease;
+        }
+
+        .alert.is-hiding {
+            opacity: 0;
+            transform: translateY(-6px);
+            max-height: 0;
+            margin-bottom: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-width: 0;
         }
 
         .alert-success {
@@ -412,7 +425,7 @@
     {{-- Konten Utama --}}
     <main class="main-content">
         @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
+            <div class="alert alert-success" data-auto-dismiss="5000" role="status">{{ session('success') }}</div>
         @endif
 
         @if(session('error'))
@@ -436,6 +449,17 @@
 
     <script nonce="{{ Vite::cspNonce() }}">
         (function () {
+            document.querySelectorAll('.alert[data-auto-dismiss]').forEach(function (alertEl) {
+                const delay = parseInt(alertEl.dataset.autoDismiss, 10) || 5000;
+
+                window.setTimeout(function () {
+                    alertEl.classList.add('is-hiding');
+                    window.setTimeout(function () {
+                        alertEl.remove();
+                    }, 450);
+                }, delay);
+            });
+
             const isDashboard = {{ (request()->routeIs('admin.dashboard') || request()->routeIs('nasabah.saldo')) ? 'true' : 'false' }};
 
             if (isDashboard) {
