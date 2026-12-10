@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Nasabah;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class NasabahController extends Controller
 {
@@ -65,21 +68,35 @@ class NasabahController extends Controller
             'status'   => 'required|in:aktif,tidak_aktif',
         ]);
 
-        $user = User::create([
-            'name'     => $request->username,
-            'email'    => $request->username . '@banksampah.local',
-            'password' => Hash::make($request->password),
-            'role'     => 'nasabah',
-            'saldo'    => 0,
-        ]);
+        try {
+            DB::transaction(function () use ($request) {
+                $user = User::create([
+                    'name'     => $request->username,
+                    'email'    => $request->username . '@banksampah.local',
+                    'password' => Hash::make($request->password),
+                    'role'     => 'nasabah',
+                    'saldo'    => 0,
+                ]);
 
-        Nasabah::create([
-            'user_id' => $user->id,
-            'nama'    => $request->nama,
-            'no_telp' => $request->no_telp,
-            'alamat'  => $request->alamat,
-            'status'  => $request->status,
-        ]);
+                Nasabah::create([
+                    'user_id' => $user->id,
+                    'nama'    => $request->nama,
+                    'no_telp' => $request->no_telp,
+                    'alamat'  => $request->alamat,
+                    'status'  => $request->status,
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            return back()
+                ->withErrors(['username' => 'Username sudah terdaftar, silakan gunakan username lain.'])
+                ->withInput($request->except('password'));
+        } catch (\Throwable $e) {
+            Log::error('Gagal menambahkan nasabah baru', ['error' => $e->getMessage()]);
+
+            return back()
+                ->with('error', 'Terjadi kesalahan saat menyimpan data nasabah.')
+                ->withInput($request->except('password'));
+        }
 
         return redirect()->route('admin.nasabah.index')->with('success', 'Data nasabah berhasil ditambahkan.');
     }
@@ -118,11 +135,25 @@ class NasabahController extends Controller
 
     public function destroy($id)
     {
-        $nasabah = Nasabah::findOrFail($id);
-        if ($nasabah->user) {
-            $nasabah->user->delete();
-        } else {
-            $nasabah->delete();
+        $nasabah = Nasabah::find($id);
+        if (! $nasabah) {
+            return redirect()->route('admin.nasabah.index')
+                ->with('error', 'Data nasabah sudah dihapus atau tidak ditemukan.');
+        }
+
+        try {
+            DB::transaction(function () use ($nasabah) {
+                $user = $nasabah->user;
+                $nasabah->delete();
+                if ($user) {
+                    $user->delete();
+                }
+            });
+        } catch (\Throwable $e) {
+            Log::error('Gagal menghapus data nasabah', ['id' => $id, 'error' => $e->getMessage()]);
+
+            return redirect()->route('admin.nasabah.index')
+                ->with('error', 'Terjadi kesalahan saat menghapus data nasabah.');
         }
 
         return redirect()->route('admin.nasabah.index')->with('success', 'Data nasabah berhasil dihapus.');
