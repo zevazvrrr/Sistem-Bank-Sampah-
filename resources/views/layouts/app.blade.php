@@ -310,6 +310,61 @@
             border-color: var(--primary);
             box-shadow: 0 0 0 2px rgba(6, 95, 52, 0.15);
         }
+
+        /* Custom Pagination */
+        .bs-pagination-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 12px;
+        }
+        .bs-pagination-info {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .bs-pagination {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .bs-page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 11px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        a.bs-page-link:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            color: var(--primary);
+        }
+        .bs-pagination li.active .bs-page-link {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            font-weight: 600;
+        }
+        .bs-pagination li.disabled .bs-page-link {
+            background: #f9fafb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
     </style>
     @yield('styles')
 </head>

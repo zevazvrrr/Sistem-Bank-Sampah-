@@ -115,13 +115,8 @@
     </table>
 
     @if(method_exists($nasabahs, 'hasPages') && $nasabahs->hasPages())
-    <div style="padding: 16px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <span style="font-size: 13px; color: var(--text-muted);">
-            Menampilkan {{ $nasabahs->firstItem() ?? 0 }} - {{ $nasabahs->lastItem() ?? 0 }} dari {{ $nasabahs->total() }} nasabah
-        </span>
-        <div style="font-size: 13px;">
-            {{ $nasabahs->links() }}
-        </div>
+    <div style="padding: 12px 20px; border-top: 1px solid var(--border-color);">
+        {{ $nasabahs->links() }}
     </div>
     @endif
 </div>
